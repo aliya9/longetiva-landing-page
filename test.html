@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Longevita Landing Page</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: #f5f5f5;
+        }
+        .test-section { 
+            margin: 20px 0; 
+            padding: 20px; 
+            border: 1px solid #ccc; 
+            background: white;
+            border-radius: 8px;
+        }
+        button { 
+            padding: 10px 20px; 
+            margin: 5px; 
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+        }
+        button:hover {
+            background: #5a67d8;
+        }
+        .danger-btn {
+            background: #e53e3e;
+        }
+        .danger-btn:hover {
+            background: #c53030;
+        }
+        input { 
+            padding: 10px; 
+            margin: 5px; 
+            width: 300px; 
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .result { 
+            margin: 10px 0; 
+            padding: 10px; 
+            background: #f0f0f0; 
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .email-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: #fafafa;
+        }
+        .email-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .email-item:last-child {
+            border-bottom: none;
+        }
+        .email-info {
+            flex: 1;
+        }
+        .email-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .small-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Longevita Landing Page Test & Email Management</h1>
+    
+    <div class="test-section">
+        <h3>Test Email Collection</h3>
+        <input type="email" id="testEmail" placeholder="Enter test email">
+        <button onclick="testEmailStorage()">Test Email Storage</button>
+        <div id="emailResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Stored Emails (localStorage)</h3>
+        <button onclick="checkStoredEmails()">Refresh Email List</button>
+        <button onclick="downloadEmails()" class="danger-btn">Download CSV</button>
+        <button onclick="clearAllEmails()" class="danger-btn">Clear All</button>
+        <div id="storedEmails" class="result">
+            <div class="email-list" id="emailList">
+                <p>Click "Refresh Email List" to see stored emails</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test Form Submission</h3>
+        <form id="testForm">
+            <input type="email" id="formEmail" placeholder="Enter email for form test" required>
+            <button type="submit">Submit Form</button>
+        </form>
+        <div id="formResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>localStorage Info</h3>
+        <p><strong>Total Emails:</strong> <span id="emailCount">0</span></p>
+        <p><strong>Storage Used:</strong> <span id="storageUsed">0 KB</span></p>
+        <button onclick="showStorageInfo()">Show Detailed Info</button>
+        <div id="storageInfo" class="result"></div>
+    </div>
+
+    <script>
+        function testEmailStorage() {
+            const email = document.getElementById('testEmail').value;
+            if (email) {
+                const emailData = {
+                    email: email,
+                    timestamp: new Date().toISOString(),
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString()
+                };
+                
+                let storedEmails = JSON.parse(localStorage.getItem('longevita_emails') || '[]');
+                storedEmails.push(emailData);
+                localStorage.setItem('longevita_emails', JSON.stringify(storedEmails));
+                
+                document.getElementById('emailResult').innerHTML = `Email "${email}" stored successfully!`;
+                document.getElementById('testEmail').value = '';
+                updateEmailDisplay();
+            } else {
+                document.getElementById('emailResult').innerHTML = 'Please enter an email first.';
+            }
+        }
+        
+        function checkStoredEmails() {
+            updateEmailDisplay();
+        }
+        
+        function updateEmailDisplay() {
+            const storedEmails = JSON.parse(localStorage.getItem('longevita_emails') || '[]');
+            const emailList = document.getElementById('emailList');
+            const emailCount = document.getElementById('emailCount');
+            
+            emailCount.textContent = storedEmails.length;
+            
+            if (storedEmails.length === 0) {
+                emailList.innerHTML = '<p>No emails stored yet.</p>';
+                return;
+            }
+            
+            let html = '';
+            storedEmails.forEach((emailData, index) => {
+                html += `
+                    <div class="email-item">
+                        <div class="email-info">
+                            <strong>${emailData.email}</strong><br>
+                            <small>${emailData.date} ${emailData.time}</small>
+                        </div>
+                        <div class="email-actions">
+                            <button onclick="removeEmail(${index})" class="small-btn danger-btn">Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            emailList.innerHTML = html;
+            updateStorageInfo();
+        }
+        
+        function removeEmail(index) {
+            let storedEmails = JSON.parse(localStorage.getItem('longevita_emails') || '[]');
+            const removedEmail = storedEmails.splice(index, 1)[0];
+            localStorage.setItem('longevita_emails', JSON.stringify(storedEmails));
+            alert(`Removed email: ${removedEmail.email}`);
+            updateEmailDisplay();
+        }
+        
+        function clearStorage() {
+            localStorage.removeItem('longevita_emails');
+            document.getElementById('clearResult').innerHTML = 'localStorage cleared!';
+            updateEmailDisplay();
+        }
+        
+        function clearAllEmails() {
+            if (confirm('Are you sure you want to clear all stored emails? This cannot be undone.')) {
+                localStorage.removeItem('longevita_emails');
+                alert('All emails cleared!');
+                updateEmailDisplay();
+            }
+        }
+        
+        function downloadEmails() {
+            const storedEmails = JSON.parse(localStorage.getItem('longevita_emails') || '[]');
+            
+            if (storedEmails.length === 0) {
+                alert('No emails to download yet!');
+                return;
+            }
+            
+            // Create CSV content
+            let csvContent = 'Email,Date,Time,Timestamp\n';
+            storedEmails.forEach(emailData => {
+                csvContent += `"${emailData.email}","${emailData.date}","${emailData.time}","${emailData.timestamp}"\n`;
+            });
+            
+            // Create and download file
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `longevita_emails_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert(`Downloaded ${storedEmails.length} emails as CSV file!`);
+        }
+        
+        function updateStorageInfo() {
+            const storedEmails = JSON.parse(localStorage.getItem('longevita_emails') || '[]');
+            const dataSize = JSON.stringify(storedEmails).length;
+            const sizeKB = (dataSize / 1024).toFixed(2);
+            document.getElementById('storageUsed').textContent = `${sizeKB} KB`;
+        }
+        
+        function showStorageInfo() {
+            const storedEmails = JSON.parse(localStorage.getItem('longevita_emails') || '[]');
+            const dataSize = JSON.stringify(storedEmails).length;
+            const sizeKB = (dataSize / 1024).toFixed(2);
+            
+            let info = `Storage Information:\n\n`;
+            info += `Total Emails: ${storedEmails.length}\n`;
+            info += `Data Size: ${sizeKB} KB\n`;
+            info += `localStorage Limit: ~5-10 MB\n`;
+            info += `Available Space: ~${(5120 - sizeKB).toFixed(2)} KB (estimated)\n\n`;
+            
+            if (storedEmails.length > 0) {
+                info += `Sample Data:\n`;
+                info += JSON.stringify(storedEmails[0], null, 2);
+            }
+            
+            document.getElementById('storageInfo').innerHTML = info.replace(/\n/g, '<br>');
+        }
+        
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('formEmail').value;
+            const emailData = {
+                email: email,
+                timestamp: new Date().toISOString(),
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString()
+            };
+            
+            let storedEmails = JSON.parse(localStorage.getItem('longevita_emails') || '[]');
+            storedEmails.push(emailData);
+            localStorage.setItem('longevita_emails', JSON.stringify(storedEmails));
+            
+            document.getElementById('formResult').innerHTML = `Form submitted! Email "${email}" stored.`;
+            document.getElementById('formEmail').value = '';
+            updateEmailDisplay();
+        });
+        
+        // Initialize display on page load
+        updateEmailDisplay();
+    </script>
+</body>
+</html>

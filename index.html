@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Longevita - Empowering Your Wellness Journey</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="landing-page">
+        <!-- Main Landing Content -->
+        <div id="landingContent" class="landing-content">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <h1 class="main-title">Longevita</h1>
+                <p class="tagline">Empowering Your Wellness Journey</p>
+                <p class="description">
+                    Discover personalized wellness protocols, track your health journey, and connect with a community dedicated to longevity and vitality.
+                </p>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="cta-section">
+                <h2>Get Early Access</h2>
+                <p>Be among the first to experience the future of wellness</p>
+                
+                <form id="emailForm" class="email-form">
+                    <div class="input-group">
+                        <input
+                            type="email"
+                            id="emailInput"
+                            placeholder="Enter your email address"
+                            required
+                            class="email-input"
+                        />
+                        <button 
+                            type="submit" 
+                            class="submit-btn"
+                            id="submitBtn"
+                        >
+                            Get Started
+                        </button>
+                    </div>
+                </form>
+                
+                <p class="privacy-note">
+                    We respect your privacy. Your email will only be used to send you updates about Longevita.
+                </p>
+            </div>
+
+            <!-- Features Section -->
+            <div class="features-section">
+                <div class="feature">
+                    <div class="feature-icon">🧬</div>
+                    <h3>Personalized Protocols</h3>
+                    <p>AI-powered wellness recommendations tailored to your unique needs</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>Health Tracking</h3>
+                    <p>Monitor your progress with intuitive journaling and analytics</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🤝</div>
+                    <h3>Community Support</h3>
+                    <p>Connect with like-minded individuals on similar wellness journeys</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Message (Hidden by default) -->
+        <div id="successMessage" class="success-message" style="display: none;">
+            <div class="success-icon">✓</div>
+            <h2>Thank you!</h2>
+            <p>We've received your email. Welcome to Longevita!</p>
+            <p class="redirecting">You'll be the first to know when we launch!</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
